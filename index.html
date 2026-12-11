@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Щукин цех 3D — 3D-мастерская расцветок силиконовых приманок</title>
+  <meta name="description" content="Мобильное приложение «Щукин цех 3D» (Pike workshop 3D) — 3D-конструктор расцветок силиконовых приманок для рыболовов и мастеров литья. Автор: Александр Щукин." />
+  <meta property="og:title" content="Щукин цех 3D — Pike workshop 3D" />
+  <meta property="og:description" content="3D-конструктор расцветок силиконовых приманок: цвета, градиенты, объёмные блёстки, полосы, 3D-глаза и сохранение рецептов литья." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="hero-bg.jpg" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #071119;
+      --card: rgba(9, 19, 30, 0.74);
+      --card-solid: #0d1a27;
+      --border: rgba(125, 211, 252, 0.22);
+      --text: #eef5fc;
+      --muted: #a6bdd1;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --gold: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(7, 19, 30, 0.42) 0%, rgba(5, 13, 21, 0.72) 70%, rgba(4, 10, 16, 0.90) 100%),
+        url("hero-bg.jpg") center center / cover no-repeat fixed;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-mini img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(8, 17, 27, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      backdrop-filter: blur(10px);
+    }
+
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .lang-switch button.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06141f;
+    }
+
+    .hero {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 18px 40px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 36px 32px 32px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .app-icon-wrap {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+      padding: 3px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.7), rgba(250, 204, 21, 0.55));
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .app-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 19px;
+      display: block;
+      object-fit: cover;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      margin-bottom: 14px;
+      background: linear-gradient(180deg, #ffffff 10%, #cbe7fb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-text {
+      font-size: 1.02rem;
+      color: #d6e6f4;
+      margin-bottom: 12px;
+    }
+
+    .sub-text {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-width: 210px;
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      color: #05131e;
+      box-shadow: 0 10px 26px rgba(14, 165, 233, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 31, 48, 0.80);
+      color: var(--text);
+      border-color: rgba(148, 197, 238, 0.34);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      background: rgba(23, 45, 68, 0.92);
+      border-color: rgba(125, 211, 252, 0.65);
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    footer {
+      width: 100%;
+      padding: 16px 20px 22px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: rgba(186, 210, 232, 0.78);
+      position: relative;
+      z-index: 2;
+    }
+
+    footer a {
+      color: #93d9fa;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Модальное окно «Контакты» */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 9, 16, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 24px 22px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      transform: translateY(10px) scale(0.97);
+      transition: transform 0.22s ease;
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.28rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 197, 238, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 197, 238, 0.18);
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .contact-item:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .contact-info {
+      min-width: 0;
+      text-align: left;
+    }
+
+    .contact-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .contact-value {
+      display: block;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #7dd3fc;
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      color: #e0f2fe;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 28px 20px 24px;
+        border-radius: 22px;
+      }
+      .btn {
+        width: 100%;
+      }
+      .page {
+        background-attachment: scroll;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand-mini" href="./">
+        <img src="icon.png" alt="Щукин цех 3D" />
+        <span data-ru="Щукин цех 3D" data-en="Pike workshop 3D">Щукин цех 3D</span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="lang-ru" class="active" onclick="setLang('ru')">RU</button>
+        <button id="lang-en" onclick="setLang('en')">EN</button>
+      </div>
+    </header>
+
+    <main class="hero">
+      <section class="card">
+        <div class="app-icon-wrap">
+          <img src="icon.png" alt="Иконка приложения Щукин цех 3D" />
+        </div>
+        <div class="badge" data-ru="Android-приложение • 3D-мастерская" data-en="Android App • 3D Lure Studio">Android-приложение • 3D-мастерская</div>
+        <h1 data-ru="Щукин цех 3D" data-en="Pike workshop 3D">Щукин цех 3D</h1>
+
+        <p class="welcome-text"
+           data-ru="Добро пожаловать в 3D-мастерскую расцветок силиконовых приманок от Александра Щукина! Подбирайте цвета спины и брюшка, плавные градиенты, объёмные блёстки, полосы, 3D-глаза и проверяйте игру приманки под водой прямо на экране смартфона."
+           data-en="Welcome to the 3D soft-plastic fishing lure color studio by Alexander Shchukin! Customize back and belly colors, smooth gradients, volumetric glitter, stripes, 3D eyes, and preview underwater swim action right on your phone.">
+          Добро пожаловать в 3D-мастерскую расцветок силиконовых приманок от Александра Щукина! Подбирайте цвета спины и брюшка, плавные градиенты, объёмные блёстки, полосы, 3D-глаза и проверяйте игру приманки под водой прямо на экране смартфона.
+        </p>
+
+        <p class="sub-text"
+           data-ru="Создано для мастеров литья и рыболовов: больше не нужно объяснять желаемый цвет на словах — соберите приманку в 3D и сохраните готовый рецепт с карточкой оттенков."
+           data-en="Built for lure makers and anglers: no more explaining colors in words — design your lure in 3D and save or share the complete pouring recipe card.">
+          Создано для мастеров литья и рыболовов: больше не нужно объяснять желаемый цвет на словах — соберите приманку в 3D и сохраните готовый рецепт с карточкой оттенков.
+        </p>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" onclick="openContacts()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <span data-ru="Контакты" data-en="Contacts">Контакты</span>
+          </button>
+
+          <a id="privacy-link" class="btn btn-secondary" href="privacy.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span data-ru="Политика конфиденциальности" data-en="Privacy Policy">Политика конфиденциальности</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span data-ru="© 2026 Александр Щукин • Щукин цех 3D" data-en="© 2026 Alexander Shchukin • Pike workshop 3D">© 2026 Александр Щукин • Щукин цех 3D</span>
+      ·
+      <a href="mailto:aleksandshykin1337@yandex.ru">aleksandshykin1337@yandex.ru</a>
+      ·
+      <a href="https://vk.ru/alexander_pike" target="_blank" rel="noopener">VK</a>
+      ·
+      <a id="privacy-footer-link" href="privacy.html" data-ru="Политика конфиденциальности" data-en="Privacy Policy">Политика конфиденциальности</a>
+    </footer>
+  </div>
+
+  <!-- Модальное окно «Контакты» -->
+  <div id="contacts-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="contacts-title" onclick="handleBackdropClick(event)">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="contacts-title" data-ru="Контакты разработчика" data-en="Developer Contacts">Контакты разработчика</h2>
+        <button type="button" class="modal-close" aria-label="Закрыть" onclick="closeContacts()">×</button>
+      </div>
+
+      <div class="contact-list">
+        <div class="contact-item">
+          <a class="contact-info" href="mailto:aleksandshykin1337@yandex.ru" style="text-decoration:none;flex:1;">
+            <span class="contact-label" data-ru="1. Электронная почта" data-en="1. Email">1. Электронная почта</span>
+            <span class="contact-value">aleksandshykin1337@yandex.ru</span>
+          </a>
+          <button type="button" id="copy-email-btn" class="copy-btn" onclick="copyEmail()" data-ru="Копировать" data-en="Copy">Копировать</button>
+        </div>
+
+        <a class="contact-item" href="https://vk.ru/alexander_pike" target="_blank" rel="noopener">
+          <div class="contact-info">
+            <span class="contact-label" data-ru="2. Страница ВКонтакте" data-en="2. VK Page">2. Страница ВКонтакте</span>
+            <span class="contact-value">vk.ru/alexander_pike</span>
+          </div>
+          <span class="copy-btn" data-ru="Открыть ↗" data-en="Open ↗">Открыть ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var currentLang = 'ru';
+
+    function setLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'ru';
+      document.documentElement.lang = currentLang;
+      document.title = currentLang === 'ru'
+        ? 'Щукин цех 3D — 3D-мастерская расцветок силиконовых приманок'
+        : 'Pike workshop 3D — 3D Soft-Plastic Lure Color Studio';
+
+      document.getElementById('lang-ru').classList.toggle('active', currentLang === 'ru');
+      document.getElementById('lang-en').classList.toggle('active', currentLang === 'en');
+
+      var nodes = document.querySelectorAll('[data-ru][data-en]');
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].textContent = nodes[i].getAttribute('data-' + currentLang);
+      }
+
+      var privHref = currentLang === 'en' ? 'privacy.html?lang=en' : 'privacy.html';
+      document.getElementById('privacy-link').href = privHref;
+      document.getElementById('privacy-footer-link').href = privHref;
+    }
+
+    function openContacts() {
+      document.getElementById('contacts-modal').classList.add('open');
+    }
+
+    function closeContacts() {
+      document.getElementById('contacts-modal').classList.remove('open');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target === e.currentTarget) closeContacts();
+    }
+
+    function copyEmail() {
+      var email = 'aleksandshykin1337@yandex.ru';
+      var btn = document.getElementById('copy-email-btn');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(function() {
+          btn.textContent = currentLang === 'ru' ? 'Скопировано ✓' : 'Copied ✓';
+          setTimeout(function() {
+            btn.textContent = currentLang === 'ru' ? 'Копировать' : 'Copy';
+          }, 1800);
+        });
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeContacts();
+    });
+
+    (function initLang() {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('lang') === 'en') setLang('en');
+    })();
+  </script>
+</body>
+</html>
